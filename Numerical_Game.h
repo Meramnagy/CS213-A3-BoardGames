@@ -7,11 +7,6 @@
 #include <string>
 #include <vector>
 
-// Numerical Tic-Tac-Toe
-// A cell holds the number placed in it (0 = empty).
-// A player's symbol only tells which set he owns: 1 = odd numbers, 2 = even numbers.
-// A move's symbol is the actual number being placed.
-
 class NumericalBoard : public bgf::Board<int> {
 private:
     static constexpr int BLANK = 0;
@@ -28,16 +23,6 @@ public:
 
     std::unique_ptr<bgf::Board<int>> clone() const override;
     std::vector<bgf::Move<int>> get_valid_moves(int symbol) const override;
-};
-
-class NumericalMinimaxPlayer : public bgf::Player<int> {
-private:
-    int minimax(bgf::Board<int>& sim_board, int depth, bool is_maximizing, int alpha, int beta) const;
-
-public:
-    NumericalMinimaxPlayer(std::string name, int symbol);
-
-    std::optional<bgf::Move<int>> choose_move() override;
 };
 
 class NumericalConsoleUI : public bgf::ConsoleUI<int> {
