@@ -1,42 +1,64 @@
 #include "BoardGame_Framework.h"
-#include "XO_Game.h"
-#include <iostream>
+#include "Numerical_Game.h"
+#include "Memory_Game.h"
 
-void play_xo() {
-    auto ui = std::make_shared<XOConsoleUI>();
-    auto board = std::make_shared<XOBoard>();
+#include <iostream>
+#include <limits>
+#include <memory>
+
+template <typename T, typename BoardT, typename UIT>
+void play_game() {
+    auto ui = std::make_shared<UIT>();
+    auto board = std::make_shared<BoardT>();
     auto players = ui->setup_players();
 
-    bgf::GameEngine<char> game(board, players, ui);
+    bgf::GameEngine<T> game(board, players, ui);
     game.run();
+}
+
+void play_numerical() { play_game<int, NumericalBoard, NumericalConsoleUI>(); }
+void play_memory()    { play_game<char, MemoryBoard, MemoryConsoleUI>(); }
+
+void print_menu() {
+    std::cout << "\n==============================\n"
+              << "   FCAI Board Games Menu\n"
+              << "==============================\n"
+              << "1. Numerical Tic-Tac-Toe\n"
+              << "2. Memory Tic-Tac-Toe\n"
+              << "0. Exit\n"
+              << "Choose a game: ";
 }
 
 int main() {
     while (true) {
-        std::cout << "\n==============================\n"
-            << "   FCAI Board Games Menu\n"
-            << "==============================\n"
-            << "1. Classic X-O (3x3)\n"
-            << "0. Exit\n"
-            << "Choose a game: ";
+        print_menu();
 
         int choice;
         if (!(std::cin >> choice)) {
+            if (std::cin.eof()) break;
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid input. Please enter a number.\n";
             continue;
         }
 
         if (choice == 0) break;
 
-        switch (choice) {
-        case 1:
-            play_xo();
-            break;
-        default:
-            std::cout << "Invalid choice. Try again.\n";
+        try {
+            switch (choice) {
+            case 1: play_numerical(); break;
+            case 2: play_memory();    break;
+            default:
+                std::cout << "Invalid choice. Try again.\n";
+                break;
+            }
+        }
+        catch (const InputClosed&) { // thrown by NumericalConsoleUI on EOF
+            std::cout << "\nInput closed. Exiting.\n";
             break;
         }
     }
+
+    std::cout << "Goodbye!\n";
     return 0;
 }
