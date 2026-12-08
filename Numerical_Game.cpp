@@ -26,7 +26,6 @@ bool NumericalBoard::update_board(const bgf::Move<int>& move) {
     if (!in_bounds(x, y) || board[x][y] != BLANK) return false;
     if (number < 1 || number > 9 || is_used(number)) return false;
 
-    // Odd player moves first, so the parity must match the turn
     int expected_parity = (n_moves % 2 == 0) ? 1 : 0;
     if (number % 2 != expected_parity) return false;
 
@@ -48,8 +47,7 @@ bool NumericalBoard::undo_move(const bgf::Move<int>& move) {
     return true;
 }
 
-// A winning line may mix odd and even numbers, so it does not depend on the player.
-// The engine calls this right after a move, so whoever completed the line wins.
+
 bool NumericalBoard::is_win(const bgf::Player<int>&) const {
     auto wins = [](int a, int b, int c) {
         return a != BLANK && b != BLANK && c != BLANK && a + b + c == 15;
@@ -74,7 +72,6 @@ std::unique_ptr<bgf::Board<int>> NumericalBoard::clone() const {
     return std::make_unique<NumericalBoard>(*this);
 }
 
-// symbol: 1 (or any odd) = odd player, 2 (or any even) = even player
 std::vector<bgf::Move<int>> NumericalBoard::get_valid_moves(int symbol) const {
     std::vector<bgf::Move<int>> moves;
     int first = (symbol % 2 == 1) ? 1 : 2;
@@ -99,11 +96,8 @@ NumericalMinimaxPlayer::NumericalMinimaxPlayer(std::string name, int symbol)
     : bgf::Player<int>(std::move(name), symbol, bgf::PlayerType::AI) {
 }
 
-// Same idea as XO's minimax. alpha-beta only skips branches that cannot change
-// the result; without it this game is too slow to search.
 int NumericalMinimaxPlayer::minimax(bgf::Board<int>& sim_board, int depth, bool is_maximizing,
     int alpha, int beta) const {
-    // The player who just moved is the one who could have completed a line
     if (sim_board.is_win(*this)) return is_maximizing ? depth - 10 : 10 - depth;
     if (sim_board.is_draw(*this)) return 0;
 
@@ -174,7 +168,6 @@ std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_playe
         }
     };
 
-    // Braced initialization keeps the order: Player 1 is asked first
     return { {
         create_player("Player 1 (odd)", 1),
         create_player("Player 2 (even)", 2)
@@ -193,6 +186,5 @@ std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Play
         std::cout << "Invalid input. Please enter three numbers: ";
     }
 
-    // Range, occupied cell, used number and parity are checked by the board
     return bgf::Move<int>(x, y, number);
 }
