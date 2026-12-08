@@ -1,5 +1,6 @@
 #include "Numerical_Game.h"
 #include <algorithm>
+#include <iomanip>
 #include <iostream>
 #include <limits>
 
@@ -98,20 +99,11 @@ NumericalConsoleUI::NumericalConsoleUI()
 std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_players() {
     auto create_player = [this](const std::string& label, int symbol) -> std::shared_ptr<bgf::Player<int>> {
         std::string name = prompt_player_name(label);
-        bgf::PlayerType type = prompt_player_type(label);
-        
-        while (type == bgf::PlayerType::AI) {
-            std::cout << "Smart AI is not available for this game. Please choose another type.\n";
-            type = prompt_player_type(label);
-        }
-
-        switch (type) {
-        case bgf::PlayerType::RANDOM:
+        if (!std::cin) throw InputClosed{};
+        bgf::PlayerType type = prompt_type_no_ai(label);
+        if (type == bgf::PlayerType::RANDOM)
             return std::make_shared<bgf::RandomPlayer<int>>(name, symbol);
-        case bgf::PlayerType::HUMAN:
-        default:
-            return std::make_shared<bgf::Player<int>>(name, symbol, bgf::PlayerType::HUMAN);
-        }
+        return std::make_shared<bgf::Player<int>>(name, symbol, bgf::PlayerType::HUMAN);
     };
 
     return { {
@@ -127,10 +119,42 @@ std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Play
 
     int x, y, number;
     while (!(std::cin >> x >> y >> number)) {
+        if (std::cin.eof()) throw InputClosed{};
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         std::cout << "Invalid input. Please enter three numbers: ";
     }
 
     return bgf::Move<int>(x, y, number);
+}
+
+bgf::PlayerType NumericalConsoleUI::prompt_type_no_ai(const std::string& label) {
+    std::cout << "Choose " << label << " type:\n1. Human\n2. Random Computer\n> ";
+    int choice = 0;
+    while (!(std::cin >> choice) || choice < 1 || choice > 2) {
+        if (std::cin.eof()) throw InputClosed{};
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid choice. Enter 1 or 2: ";
+    }
+    return (choice == 2) ? bgf::PlayerType::RANDOM : bgf::PlayerType::HUMAN;
+}
+
+void NumericalConsoleUI::display_board_matrix(const std::vector<std::vector<int>>& matrix) const {
+    if (matrix.empty() || matrix[0].empty()) return;
+    int rows = (int)matrix.size(), cols = (int)matrix[0].size();
+
+    std::cout << "\n    ";
+    for (int j = 0; j < cols; ++j) std::cout << std::setw(cell_width + 1) << j;
+    std::cout << "\n   " << std::string((cell_width + 2) * cols, '-') << "\n";
+
+    for (int i = 0; i < rows; ++i) {
+        std::cout << std::setw(2) << i << " |";
+        for (int j = 0; j < cols; ++j) {
+            if (matrix[i][j] == 0) std::cout << std::string(cell_width, ' ') << " |";
+            else                   std::cout << std::setw(cell_width) << matrix[i][j] << " |";
+        }
+        std::cout << "\n   " << std::string((cell_width + 2) * cols, '-') << "\n";
+    }
+    std::cout << std::endl;
 }
