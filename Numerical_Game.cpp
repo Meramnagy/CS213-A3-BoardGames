@@ -47,7 +47,6 @@ bool NumericalBoard::undo_move(const bgf::Move<int>& move) {
     return true;
 }
 
-
 bool NumericalBoard::is_win(const bgf::Player<int>&) const {
     auto wins = [](int a, int b, int c) {
         return a != BLANK && b != BLANK && c != BLANK && a + b + c == 15;
@@ -90,62 +89,6 @@ std::vector<bgf::Move<int>> NumericalBoard::get_valid_moves(int symbol) const {
     return moves;
 }
 
-// ==================== NumericalMinimaxPlayer ====================
-
-NumericalMinimaxPlayer::NumericalMinimaxPlayer(std::string name, int symbol)
-    : bgf::Player<int>(std::move(name), symbol, bgf::PlayerType::AI) {
-}
-
-int NumericalMinimaxPlayer::minimax(bgf::Board<int>& sim_board, int depth, bool is_maximizing,
-    int alpha, int beta) const {
-    if (sim_board.is_win(*this)) return is_maximizing ? depth - 10 : 10 - depth;
-    if (sim_board.is_draw(*this)) return 0;
-
-    int turn_symbol = is_maximizing ? this->symbol : 3 - this->symbol;
-    int best_score = is_maximizing ? -100 : 100;
-
-    for (const auto& move : sim_board.get_valid_moves(turn_symbol)) {
-        sim_board.update_board(move);
-        int score = minimax(sim_board, depth + 1, !is_maximizing, alpha, beta);
-        sim_board.undo_move(move);
-
-        if (is_maximizing) {
-            best_score = std::max(best_score, score);
-            alpha = std::max(alpha, score);
-        }
-        else {
-            best_score = std::min(best_score, score);
-            beta = std::min(beta, score);
-        }
-        if (alpha >= beta) break;
-    }
-    return best_score;
-}
-
-std::optional<bgf::Move<int>> NumericalMinimaxPlayer::choose_move() {
-    const bgf::Board<int>* board = this->get_board_ptr();
-    if (!board) return std::nullopt;
-
-    std::unique_ptr<bgf::Board<int>> sim_board = board->clone();
-    if (!sim_board) return std::nullopt;
-
-    int best_score = -100;
-    std::optional<bgf::Move<int>> best_move = std::nullopt;
-
-    for (const auto& move : sim_board->get_valid_moves(this->symbol)) {
-        sim_board->update_board(move);
-        int score = minimax(*sim_board, 0, false, best_score, 100);
-        sim_board->undo_move(move);
-
-        if (score > best_score) {
-            best_score = score;
-            best_move = move;
-        }
-    }
-
-    return best_move;
-}
-
 // ==================== NumericalConsoleUI ====================
 
 NumericalConsoleUI::NumericalConsoleUI()
@@ -156,12 +99,15 @@ std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_playe
     auto create_player = [this](const std::string& label, int symbol) -> std::shared_ptr<bgf::Player<int>> {
         std::string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
+        
+        while (type == bgf::PlayerType::AI) {
+            std::cout << "Smart AI is not available for this game. Please choose another type.\n";
+            type = prompt_player_type(label);
+        }
 
         switch (type) {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<int>>(name, symbol);
-        case bgf::PlayerType::AI:
-            return std::make_shared<NumericalMinimaxPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<int>>(name, symbol, bgf::PlayerType::HUMAN);
