@@ -47,7 +47,6 @@ bool MisereBoard::has_line(char s) const {
         (board[0][2] == s && board[1][1] == s && board[2][0] == s);
 }
 
-// Nobody wins by making a line; they lose
 bool MisereBoard::is_win(const bgf::Player<char>&) const {
     return false;
 }
@@ -92,7 +91,6 @@ int MisereMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is
     bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
     bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
 
-    // Making a line is a loss, so the scores are the reverse of XO
     if (sim_board.is_lose(self_probe)) return depth - 10;
     if (sim_board.is_lose(opp_probe)) return 10 - depth;
     if (sim_board.is_draw(self_probe)) return 0;
