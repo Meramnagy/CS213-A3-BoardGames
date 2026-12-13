@@ -1,6 +1,7 @@
 #include "BoardGame_Framework.h"
 #include "Numerical_Game.h"
 #include "Memory_Game.h"
+#include "Misere_Game.h"
 
 #include <iostream>
 #include <limits>
@@ -18,6 +19,7 @@ void play_game() {
 
 void play_numerical() { play_game<int, NumericalBoard, NumericalConsoleUI>(); }
 void play_memory()    { play_game<char, MemoryBoard, MemoryConsoleUI>(); }
+void play_misere()    { play_game<char, MisereBoard, MisereConsoleUI>(); }
 
 void print_menu() {
     std::cout << "\n==============================\n"
@@ -25,6 +27,7 @@ void print_menu() {
               << "==============================\n"
               << "1. Numerical Tic-Tac-Toe\n"
               << "2. Memory Tic-Tac-Toe\n"
+              << "3. Misere Tic-Tac-Toe\n"
               << "0. Exit\n"
               << "Choose a game: ";
 }
@@ -48,6 +51,7 @@ int main() {
             switch (choice) {
             case 1: play_numerical(); break;
             case 2: play_memory();    break;
+            case 3: play_misere();    break;
             default:
                 std::cout << "Invalid choice. Try again.\n";
                 break;
