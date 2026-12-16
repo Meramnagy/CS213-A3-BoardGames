@@ -28,7 +28,16 @@ public:
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
+class ObstaclesAIPlayer : public bgf::Player<char> {
+private:
+    int minimax(bgf::Board<char>* board, int depth, int alpha, int beta, bool maximizing);
+    int evaluate(bgf::Board<char>* board);
 
+public:
+    ObstaclesAIPlayer(string name, char symbol);
+
+    optional<bgf::Move<char>> choose_move() override;
+};
 class ObstaclesConsoleUI : public bgf::ConsoleUI<char> {
 private:
     bgf::PlayerType prompt_type_no_ai(const std::string& label);
