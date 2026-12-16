@@ -93,7 +93,83 @@ vector<bgf::Move<char>> ObstaclesBoard::get_valid_moves(char symbol) const {
     }
     return moves;
 }
+ObstaclesAIPlayer::ObstaclesAIPlayer(string name, char symbol)
+    : bgf::Player<char>(name, symbol, bgf::PlayerType::AI) {
+}
 
+int ObstaclesAIPlayer::evaluate(bgf::Board<char>* board) {
+    bgf::Player<char> me("AI", this->get_symbol(), bgf::PlayerType::AI);
+    bgf::Player<char> opponent("Opponent", this->get_symbol() == 'X' ? 'O' : 'X', bgf::PlayerType::HUMAN);
+
+    if (board->is_win(me)) return 100;
+    if (board->is_win(opponent)) return -100;
+
+    return 0;
+}
+
+int ObstaclesAIPlayer::minimax(bgf::Board<char>* board, int depth, int alpha, int beta, bool maximizing) {
+    int score = evaluate(board);
+
+    if (score == 100 || score == -100 || depth == 0 || board->get_valid_moves('X').empty() && board->get_valid_moves('O').empty())
+        return score;
+
+    char symbol = maximizing ? this->get_symbol() : (this->get_symbol() == 'X' ? 'O' : 'X');
+    auto moves = board->get_valid_moves(symbol);
+
+    if (maximizing) {
+        int best = -1000;
+
+        for (const auto& move : moves) {
+            auto child = board->clone();
+            child->update_board(move);
+
+            best = max(best, minimax(child.get(), depth - 1, alpha, beta, false));
+            alpha = max(alpha, best);
+
+            if (beta <= alpha) break;
+        }
+
+        return best;
+    }
+    else {
+        int best = 1000;
+
+        for (const auto& move : moves) {
+            auto child = board->clone();
+            child->update_board(move);
+
+            best = min(best, minimax(child.get(), depth - 1, alpha, beta, true));
+            beta = min(beta, best);
+
+            if (beta <= alpha) break;
+        }
+
+        return best;
+    }
+}
+
+optional<bgf::Move<char>> ObstaclesAIPlayer::choose_move() {
+    auto moves = this->get_board_ptr()->get_valid_moves(this->get_symbol());
+
+    if (moves.empty()) return nullopt;
+
+    int best_score = -1000;
+    optional<bgf::Move<char>> best_move;
+
+    for (const auto& move : moves) {
+        auto child = this->get_board_ptr()->clone();
+        child->update_board(move);
+
+        int score = minimax(child.get(), 2, -1000, 1000, false);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+
+    return best_move;
+}
 ObstaclesConsoleUI::ObstaclesConsoleUI()
     : bgf::ConsoleUI<char>(3) {
 }
