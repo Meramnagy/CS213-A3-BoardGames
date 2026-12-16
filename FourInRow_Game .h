@@ -25,6 +25,26 @@ public:
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
 
+class FourInRowAIPlayer : public bgf::Player<char> {
+private:
+    char opponent_symbol;
+
+    int evaluate(const bgf::Board<char>& board) const;
+
+    int minimax(
+        const bgf::Board<char>& board,
+        int depth,
+        bool maximizing,
+        int alpha,
+        int beta
+    ) const;
+
+public:
+    FourInRowAIPlayer(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
 class FourInRowConsoleUI : public bgf::ConsoleUI<char> {
 private:
     bgf::PlayerType prompt_type_no_ai(const std::string& label);
