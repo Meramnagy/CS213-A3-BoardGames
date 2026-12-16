@@ -94,49 +94,23 @@ std::vector<bgf::Move<char>> FiveByFiveBoard::get_valid_moves(char symbol) const
 }
 
 FiveByFiveConsoleUI::FiveByFiveConsoleUI() : bgf::ConsoleUI<char>(3) {}
-    std::array<std::shared_ptr<bgf::Player<char>>, 2>FiveByFiveConsoleUI::setup_players(){
-            std::string name1 = prompt_player_name("Player 1");
-            std::cout << "Choose Player 1 type:\n"
-                << "1. Human\n"
-                << "2. Random Computer\n";
-                int choice1;
-                while (!(std::cin >> choice1) || choice1 < 1 || choice1 > 2) {
-                    std::cin.clear();
-                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                    std::cout << "Invalid choice. Enter 1 or 2: ";
-                }
-            std::shared_ptr<bgf::Player<char>> p1;
-            if(choice1==1) {
-                p1 = std::make_shared<bgf::Player<char>>(name1, 'X', bgf::PlayerType::HUMAN );
-            bgf::PlayerType type1= prompt_player_type("Player 1");
-            std::shared_ptr<bgf::Player<char>> p1;
-            if(type1==bgf::PlayerType::HUMAN) {
-                p1 = std::make_shared<bgf::Player<char>>(name1, 'X', type1 );
-            } else {
-                p1 = std::make_shared<bgf::RandomPlayer<char>>(name1, 'X');
-            }
-            std::string name2 = prompt_player_name("Player 2");
-            std::cout << "Choose Player 2 type:\n"
-                << "1. Human\n"
-                << "2. Random Computer\n";
-                int choice2;
-                while (!(std::cin >> choice2) || choice2 < 1 || choice2 > 2) {
-                    std::cin.clear();
-                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                    std::cout << "Invalid choice. Enter 1 or 2: ";
-                }
-            std::shared_ptr<bgf::Player<char>> p2;
-            if(choice2==1) {
-                p2 = std::make_shared<bgf::Player<char>>(name2, 'O', bgf::PlayerType::HUMAN );
-            bgf::PlayerType type2=prompt_player_type("Player 2");
-            std::shared_ptr<bgf::Player<char>> p2;
-            if(type2==bgf::PlayerType::HUMAN) {
-                p2 = std::make_shared<bgf::Player<char>>(name2, 'O', type2 );
-            } else {
-                p2 = std::make_shared<bgf::RandomPlayer<char>>(name2, 'O');
-            }
-            return{p1,p2};
+std::array<std::shared_ptr<bgf::Player<char>>, 2> FiveByFiveConsoleUI::setup_players() {
+    auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
+        std::string name = prompt_player_name(label);
+        std::cout << "Choose " << label << " type:\n1. Human\n2. Random Computer\n> ";
+        int choice = 0;
+        while (!(std::cin >> choice) || choice < 1 || choice > 2) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid choice. Enter 1 or 2: ";
         }
+        if (choice == 2)
+            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+    };
+
+    return { create_player("Player 1 (X)", 'X'), create_player("Player 2 (O)", 'O') };
+}
 
     std::optional<bgf::Move<char>> FiveByFiveConsoleUI::get_human_move(const bgf::Player<char>& player) {
         int x, y;
@@ -150,10 +124,3 @@ FiveByFiveConsoleUI::FiveByFiveConsoleUI() : bgf::ConsoleUI<char>(3) {}
         }
         return std::make_optional<bgf::Move<char>>(x, y, player.get_symbol());         
     }
-
-
-
-
-
-
-
