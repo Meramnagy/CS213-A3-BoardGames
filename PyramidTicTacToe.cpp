@@ -4,7 +4,6 @@
 
 using namespace bgf;
 
-// 3x5 grid: row 0 has 1 cell, row 1 has 3, row 2 has 5
 PyramidBoard::PyramidBoard() : Board<char>(3, 5, ' ') {
     for (int r = 0; r < 3; r++)
         for (int c = 2 - r; c <= 2 + r; c++)
@@ -26,7 +25,6 @@ bool PyramidBoard::undo_move(const Move<char>& m) {
 }
 
 bool PyramidBoard::has_won(char s) const {
-    // right, down, down-right, down-left
     const int dr[4] = { 0, 1, 1, 1 }, dc[4] = { 1, 0, 1, -1 };
     for (int r = 0; r < 3; r++)
         for (int c = 0; c < 5; c++)
