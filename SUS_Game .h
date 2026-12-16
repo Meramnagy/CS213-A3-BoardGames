@@ -31,7 +31,25 @@ public:
 
     int get_score(char symbol) const;
 };
+class SUSAIPlayer : public bgf::Player<char> {
+private:
+    char opponent_symbol;
 
+    int evaluate(const bgf::Board<char>& board) const;
+
+    int minimax(
+        const bgf::Board<char>& board,
+        int depth,
+        bool maximizing,
+        int alpha,
+        int beta
+    ) const;
+
+public:
+    SUSAIPlayer(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
 class SUSConsoleUI : public bgf::ConsoleUI<char> {
 private:
     bgf::PlayerType prompt_type_no_ai(const std::string& label);
