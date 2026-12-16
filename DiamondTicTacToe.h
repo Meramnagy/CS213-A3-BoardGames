@@ -12,9 +12,9 @@ public:
     bool has_won(char symbol) const;
 };
 
-class SmartPlayer : public bgf::Player<char> {
+class DiamondSmartPlayer : public bgf::Player<char> {
 public:
-    SmartPlayer(std::string name, char symbol);
+    DiamondSmartPlayer(std::string name, char symbol);
     std::optional<bgf::Move<char>> choose_move() override;
 private:
     int search(DiamondBoard& b, char s, int depth, int alpha, int beta);
