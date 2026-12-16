@@ -121,6 +121,9 @@ std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
             std::cin >> type;
             if (type == 'h') {
                 return std::make_shared<bgf::Player<char>>(label, symbol, bgf::PlayerType::HUMAN);
+            bgf::PlayerType type= prompt_player_type(label);
+            if (type == bgf::PlayerType::HUMAN) {
+                return std::make_shared<bgf::Player<char>>(label, symbol, type);
             } else {
                 return std::make_shared<bgf::RandomPlayer<char>>(label, symbol);
             }
@@ -142,4 +145,5 @@ std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
         return bgf::Move<char>(x, y, player.get_symbol());
     }
     
+
    
