@@ -56,10 +56,10 @@ std::vector<Move<char>> DiamondBoard::get_valid_moves(char s) const {
     return moves;
 }
 
-SmartPlayer::SmartPlayer(std::string name, char symbol)
+DiamondSmartPlayer::DiamondSmartPlayer(std::string name, char symbol)
     : Player<char>(name, symbol, PlayerType::AI) {}
 
-int SmartPlayer::search(DiamondBoard& b, char s, int depth, int alpha, int beta) {
+int DiamondSmartPlayer::search(DiamondBoard& b, char s, int depth, int alpha, int beta) {
     char enemy = s == 'X' ? 'O' : 'X';
     if (b.has_won(enemy)) return -(depth + 1);
     if (depth == 0 || b.get_n_moves() == 25) return 0;
@@ -73,7 +73,7 @@ int SmartPlayer::search(DiamondBoard& b, char s, int depth, int alpha, int beta)
     return alpha;
 }
 
-std::optional<Move<char>> SmartPlayer::choose_move() {
+std::optional<Move<char>> DiamondSmartPlayer::choose_move() {
     DiamondBoard b = *static_cast<const DiamondBoard*>(boardPtr);
     char enemy = symbol == 'X' ? 'O' : 'X';
     int bestValue = -1000;
@@ -96,7 +96,7 @@ std::array<std::shared_ptr<Player<char>>, 2> DiamondUI::setup_players() {
         std::string name = prompt_player_name(label);
         PlayerType type = prompt_player_type(label);
         if (type == PlayerType::RANDOM) return std::make_shared<RandomPlayer<char>>(name, symbol);
-        if (type == PlayerType::AI) return std::make_shared<SmartPlayer>(name, symbol);
+        if (type == PlayerType::AI) return std::make_shared<DiamondSmartPlayer>(name, symbol);
         return std::make_shared<Player<char>>(name, symbol, type);
     };
     return { create("Player X", 'X'), create("Player O", 'O') };
@@ -110,10 +110,4 @@ std::optional<Move<char>> DiamondUI::get_human_move(const Player<char>& p) {
     std::cin.clear();
     std::cin.ignore(1000, '\n');
     return std::nullopt;
-}
-
-int main() {
-    auto ui = std::make_shared<DiamondUI>();
-    GameEngine<char> game(std::make_shared<DiamondBoard>(), ui->setup_players(), ui);
-    game.run();
 }
