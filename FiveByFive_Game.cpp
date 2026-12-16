@@ -108,6 +108,10 @@ FiveByFiveConsoleUI::FiveByFiveConsoleUI() : bgf::ConsoleUI<char>(3) {}
             std::shared_ptr<bgf::Player<char>> p1;
             if(choice1==1) {
                 p1 = std::make_shared<bgf::Player<char>>(name1, 'X', bgf::PlayerType::HUMAN );
+            bgf::PlayerType type1= prompt_player_type("Player 1");
+            std::shared_ptr<bgf::Player<char>> p1;
+            if(type1==bgf::PlayerType::HUMAN) {
+                p1 = std::make_shared<bgf::Player<char>>(name1, 'X', type1 );
             } else {
                 p1 = std::make_shared<bgf::RandomPlayer<char>>(name1, 'X');
             }
@@ -124,6 +128,10 @@ FiveByFiveConsoleUI::FiveByFiveConsoleUI() : bgf::ConsoleUI<char>(3) {}
             std::shared_ptr<bgf::Player<char>> p2;
             if(choice2==1) {
                 p2 = std::make_shared<bgf::Player<char>>(name2, 'O', bgf::PlayerType::HUMAN );
+            bgf::PlayerType type2=prompt_player_type("Player 2");
+            std::shared_ptr<bgf::Player<char>> p2;
+            if(type2==bgf::PlayerType::HUMAN) {
+                p2 = std::make_shared<bgf::Player<char>>(name2, 'O', type2 );
             } else {
                 p2 = std::make_shared<bgf::RandomPlayer<char>>(name2, 'O');
             }
