@@ -116,6 +116,11 @@ std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
    MemoryConsoleUI:: MemoryConsoleUI() : bgf::ConsoleUI<char>(3) {}
     std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI:: setup_players(){
         auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
+            std::cout << "Is " << label << " a human or random player? (h/r): ";
+            char type;
+            std::cin >> type;
+            if (type == 'h') {
+                return std::make_shared<bgf::Player<char>>(label, symbol, bgf::PlayerType::HUMAN);
             bgf::PlayerType type= prompt_player_type(label);
             if (type == bgf::PlayerType::HUMAN) {
                 return std::make_shared<bgf::Player<char>>(label, symbol, type);
@@ -139,5 +144,6 @@ std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
         }
         return bgf::Move<char>(x, y, player.get_symbol());
     }
+    
 
    
