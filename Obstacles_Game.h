@@ -30,13 +30,20 @@ public:
 };
 class ObstaclesAIPlayer : public bgf::Player<char> {
 private:
-    int minimax(bgf::Board<char>* board, int depth, int alpha, int beta, bool maximizing);
-    int evaluate(bgf::Board<char>* board);
+    char opponent_symbol;
+
+    int evaluate(const bgf::Board<char>& board) const;
+
+    int minimax(
+        const bgf::Board<char>& board,
+        int depth,
+        bool maximizing
+    ) const;
 
 public:
-    ObstaclesAIPlayer(string name, char symbol);
+    ObstaclesAIPlayer(std::string name, char symbol);
 
-    optional<bgf::Move<char>> choose_move() override;
+    std::optional<bgf::Move<char>> choose_move() override;
 };
 class ObstaclesConsoleUI : public bgf::ConsoleUI<char> {
 private:
