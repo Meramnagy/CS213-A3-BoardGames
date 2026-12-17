@@ -113,27 +113,26 @@ std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
     }
     return display_matrix;
 }
-   MemoryConsoleUI:: MemoryConsoleUI() : bgf::ConsoleUI<char>(3) {}
-    std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI:: setup_players(){
-        auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
-            std::cout << "Is " << label << " a human or random player? (h/r): ";
-            char type;
-            std::cin >> type;
-            if (type == 'h') {
-                return std::make_shared<bgf::Player<char>>(label, symbol, bgf::PlayerType::HUMAN);
-            bgf::PlayerType type= prompt_player_type(label);
-            if (type == bgf::PlayerType::HUMAN) {
-                return std::make_shared<bgf::Player<char>>(label, symbol, type);
-            } else {
-                return std::make_shared<bgf::RandomPlayer<char>>(label, symbol);
-            }
-        };
+MemoryConsoleUI::MemoryConsoleUI() : bgf::ConsoleUI<char>(3) {}
 
-        auto player1 = create_player("Player 1", 'X');
-        auto player2 = create_player("Player 2", 'O');
+std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players() {
+    auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
+        std::string name = prompt_player_name(label);
+        std::cout << "Choose " << label << " type:\n1. Human\n2. Random Computer\n> ";
+        int choice = 0;
+        while (!(std::cin >> choice) || choice < 1 || choice > 2) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid choice. Enter 1 or 2: ";
+        }
+        if (choice == 2)
+            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+    };
 
-        return {player1, player2};
-    }
+    return { create_player("Player 1 (X)", 'X'), create_player("Player 2 (O)", 'O') };
+}
+
     std::optional<bgf::Move<char>> MemoryConsoleUI::get_human_move(const bgf::Player<char>& player) {
         int x, y;
         std::cout << player.get_name() << " (" << player.get_symbol() << "), enter your move (row and column): ";
@@ -144,6 +143,3 @@ std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
         }
         return bgf::Move<char>(x, y, player.get_symbol());
     }
-    
-
-   
